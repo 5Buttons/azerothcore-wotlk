@@ -16,6 +16,7 @@
  */
 
 // Game headers before IntegrationTestFixture.h (which pulls in using namespace testing).
+#include "CreatureData.h"
 #include "Group.h"
 #include "KillRewarder.h"
 #include "Opcodes.h"
