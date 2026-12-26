@@ -139,3 +139,21 @@ TEST_F(KillExperienceTest, GroupKillSendsTheGroupRate)
             member->SetGroup(nullptr);
     }
 }
+
+// The kill XP follows the experience modifier of the creature, never its health modifier.
+TEST_F(KillExperienceTest, HealthModifierDoesNotChangeTheXP)
+{
+    TestPlayer* killer = CreateMember(1);
+    TestCreature* victim = CreateVictim(killer);
+
+    // The template is shared by all test creatures: restore it afterwards.
+    CreatureTemplate* creatureTemplate = const_cast<CreatureTemplate*>(victim->GetCreatureTemplate());
+    float const oldModHealth = creatureTemplate->ModHealth;
+    creatureTemplate->ModHealth = 0.1f;
+
+    KillRewarder(killer, victim, false).Reward();
+
+    creatureTemplate->ModHealth = oldModHealth;
+
+    EXPECT_EQ(killer->GetUInt32Value(PLAYER_XP), 95u);
+}

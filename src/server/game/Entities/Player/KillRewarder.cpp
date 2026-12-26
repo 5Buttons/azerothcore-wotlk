@@ -131,12 +131,6 @@ void KillRewarder::_InitXP(Player* player)
     // * not if killer is on vehicle.
     if (_victim && (_isBattleGround || (!_isPvP && !_killer->GetVehicle())))
         _xp = Acore::XP::Gain(player, _victim, _isBattleGround);
-
-    if (_xp && !_isBattleGround && _victim) // pussywizard: npcs with relatively low hp give lower exp
-        if (_victim->IsCreature())
-            if (CreatureTemplate const* ct = _victim->ToCreature()->GetCreatureTemplate())
-                if (ct->ModHealth <= 0.75f && ct->ModHealth >= 0.0f)
-                    _xp = uint32(_xp * ct->ModHealth);
 }
 
 void KillRewarder::_RewardHonor(Player* player)
