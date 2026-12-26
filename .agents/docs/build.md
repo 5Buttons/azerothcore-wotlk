@@ -17,7 +17,8 @@ C++20 required (`CMAKE_CXX_STANDARD 20`). Useful flags: `NOPCH=1` (disable preco
 `conf/dist/config.cmake`. `compile_commands.json` is exported automatically.
 
 Tests (Google Test, in `src/test/`): configure `-DBUILD_TESTING=ON`, then `ctest` or `./src/test/unit_tests` from the
-build dir.
+build dir. MSVC puts the binary in `bin/` (`bin/<Config>/` with the Visual Studio generator, which also needs
+`ctest -C <Config>`).
 
 ## CMake dependencies
 
