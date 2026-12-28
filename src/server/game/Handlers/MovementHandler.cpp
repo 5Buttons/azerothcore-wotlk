@@ -150,6 +150,15 @@ void WorldSession::HandleMoveWorldportAck()
     GetPlayer()->ResetMap();
     GetPlayer()->SetMap(newMap);
 
+    // The transport kept moving during the loading screen, the teleport destination is where it entered the map
+    if (Transport* transport = GetPlayer()->GetTransport(); transport && transport->FindMap() == newMap)
+    {
+        float x, y, z, o;
+        GetPlayer()->m_movementInfo.transport.pos.GetPosition(x, y, z, o);
+        transport->CalculatePassengerPosition(x, y, z, &o);
+        GetPlayer()->Relocate(x, y, z, o);
+    }
+
     GetPlayer()->UpdatePositionData();
 
     GetPlayer()->SendInitialPacketsBeforeAddToMap();
