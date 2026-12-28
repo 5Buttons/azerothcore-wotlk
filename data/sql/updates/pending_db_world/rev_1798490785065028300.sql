@@ -726,7 +726,7 @@ SET @OGUID := 6209;
 SET @POOL := 16506;
 
 -- Missing spawns
-DELETE FROM `gameobject` WHERE `id` IN (2846, 2849, 75293) AND `guid` BETWEEN @OGUID + 0 AND @OGUID + 35;
+DELETE FROM `gameobject` WHERE `id` IN (2846, 2849, 75293) AND `guid` BETWEEN @OGUID + 0 AND @OGUID + 34;
 INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `position_x`, `position_y`, `position_z`, `orientation`, `rotation0`, `rotation1`, `rotation2`, `rotation3`, `spawntimesecs`, `animprogress`, `state`) VALUES
 (@OGUID + 0, 2846, 530, 1, 1, -2315.081787109375, -11191.0302734375, 13.94209861755371093, 1.902408957481384277, 0, 0, 0.814115524291992187, 0.580702960491180419, 600, 100, 1), -- Bloodmyst Isle - Tattered Chest (2846) 1
 (@OGUID + 1, 2846, 530, 1, 1, -2508.1875, -11249.017578125, 36.19548416137695312, 5.550147056579589843, 0, 0, -0.358367919921875, 0.933580458164215087, 600, 100, 1), -- Bloodmyst Isle - Tattered Chest (2846) 1
@@ -754,16 +754,15 @@ INSERT INTO `gameobject` (`guid`, `id`, `map`, `spawnMask`, `phaseMask`, `positi
 (@OGUID + 23, 2846, 530, 1, 1, -1517.6060791015625, -12025.7939453125, 10.71734142303466796, 4.276057243347167968, 0, 0, -0.84339141845703125, 0.537299633026123046, 600, 100, 1), -- Bloodmyst Isle - Tattered Chest (2846) 6
 (@OGUID + 24, 2849, 530, 1, 1, -1134.3094482421875, -11093.9443359375, -76.1350936889648437, 4.572763919830322265, 0, 0, -0.75470924377441406, 0.656059443950653076, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 1
 (@OGUID + 25, 2849, 530, 1, 1, -1089.0440673828125, -11248.623046875, -44.3950653076171875, 1.692969322204589843, 0, 0, 0.748955726623535156, 0.662620067596435546, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 1
-(@OGUID + 26, 2849, 530, 1, 1, -2108.560302734375, -11324.869140625, 48.65402984619140625, 0.069811686873435974, 0, 0, 0.034898757934570312, 0.999390840530395507, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 2
-(@OGUID + 27, 2849, 530, 1, 1, -1556.9947509765625, -11025.0830078125, 48.13332748413085937, 5.619962215423583984, 0, 0, -0.32556724548339843, 0.945518851280212402, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 2
-(@OGUID + 28, 2849, 530, 1, 1, -1540.30810546875, -11347.3720703125, 67.9313812255859375, 0.471238493919372558, 0, 0, 0.233445167541503906, 0.972369968891143798, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 2
-(@OGUID + 29, 2849, 530, 1, 1, -2073.28759765625, -10768.701171875, 70.6554718017578125, 4.468043327331542968, 0, 0, -0.7880105972290039, 0.615661680698394775, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
-(@OGUID + 30, 2849, 530, 1, 1, -1846.6885986328125, -10862.2998046875, 66.69970703125, 0.034906249493360519, 0, 0, 0.017452239990234375, 0.999847710132598876, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
-(@OGUID + 31, 2849, 530, 1, 1, -2014.0845947265625, -10853.029296875, 62.1449737548828125, 1.099556446075439453, 0, 0, 0.522498130798339843, 0.852640450000762939, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
-(@OGUID + 32, 75293, 530, 1, 1, -1878.1353759765625, -10533.8193359375, 176.96588134765625, 0.069811686873435974, 0, 0, 0.034898757934570312, 0.999390840530395507, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
-(@OGUID + 33, 75293, 530, 1, 1, -1831.931396484375, -10636.306640625, 147.647186279296875, 5.462882041931152343, 0, 0, -0.39874839782714843, 0.917060375213623046, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
-(@OGUID + 34, 75293, 530, 1, 1, -2057.12158203125, -10624.9951171875, 147.67193603515625, 4.502951622009277343, 0, 0, -0.7771453857421875, 0.629321098327636718, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
-(@OGUID + 35, 75293, 530, 1, 1, -1910.2332763671875, -10731.37890625, 112.429840087890625, 1.396261811256408691, 0, 0, 0.642786979675292968, 0.766044974327087402, 600, 100, 1); -- Bloodmyst Isle - Large Battered Chest (75293)
+(@OGUID + 26, 2849, 530, 1, 1, -1556.9947509765625, -11025.0830078125, 48.13332748413085937, 5.619962215423583984, 0, 0, -0.32556724548339843, 0.945518851280212402, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 2
+(@OGUID + 27, 2849, 530, 1, 1, -1540.30810546875, -11347.3720703125, 67.9313812255859375, 0.471238493919372558, 0, 0, 0.233445167541503906, 0.972369968891143798, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 2
+(@OGUID + 28, 2849, 530, 1, 1, -2073.28759765625, -10768.701171875, 70.6554718017578125, 4.468043327331542968, 0, 0, -0.7880105972290039, 0.615661680698394775, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
+(@OGUID + 29, 2849, 530, 1, 1, -1846.6885986328125, -10862.2998046875, 66.69970703125, 0.034906249493360519, 0, 0, 0.017452239990234375, 0.999847710132598876, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
+(@OGUID + 30, 2849, 530, 1, 1, -2014.0845947265625, -10853.029296875, 62.1449737548828125, 1.099556446075439453, 0, 0, 0.522498130798339843, 0.852640450000762939, 600, 100, 1), -- Bloodmyst Isle - Battered Chest (2849) 3
+(@OGUID + 31, 75293, 530, 1, 1, -1878.1353759765625, -10533.8193359375, 176.96588134765625, 0.069811686873435974, 0, 0, 0.034898757934570312, 0.999390840530395507, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
+(@OGUID + 32, 75293, 530, 1, 1, -1831.931396484375, -10636.306640625, 147.647186279296875, 5.462882041931152343, 0, 0, -0.39874839782714843, 0.917060375213623046, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
+(@OGUID + 33, 75293, 530, 1, 1, -2057.12158203125, -10624.9951171875, 147.67193603515625, 4.502951622009277343, 0, 0, -0.7771453857421875, 0.629321098327636718, 600, 100, 1), -- Bloodmyst Isle - Large Battered Chest (75293)
+(@OGUID + 34, 75293, 530, 1, 1, -1910.2332763671875, -10731.37890625, 112.429840087890625, 1.396261811256408691, 0, 0, 0.642786979675292968, 0.766044974327087402, 600, 100, 1); -- Bloodmyst Isle - Large Battered Chest (75293)
 
 DELETE FROM `pool_template` WHERE `entry` BETWEEN @POOL + 0 AND @POOL + 9;
 INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
@@ -778,7 +777,7 @@ INSERT INTO `pool_template` (`entry`, `max_limit`, `description`) VALUES
 (@POOL + 8, 1, 'Bloodmyst Isle - Battered Chest (2849) 3'),
 (@POOL + 9, 1, 'Bloodmyst Isle - Large Battered Chest (75293)');
 
-DELETE FROM `pool_gameobject` WHERE `guid` BETWEEN @OGUID + 0 AND @OGUID + 35;
+DELETE FROM `pool_gameobject` WHERE `guid` BETWEEN @OGUID + 0 AND @OGUID + 34;
 INSERT INTO `pool_gameobject` (`guid`, `pool_entry`, `chance`, `description`) VALUES
 (@OGUID + 0, @POOL + 0, 0, 'Bloodmyst Isle - Tattered Chest (2846) 1'),
 (@OGUID + 1, @POOL + 0, 0, 'Bloodmyst Isle - Tattered Chest (2846) 1'),
@@ -808,14 +807,115 @@ INSERT INTO `pool_gameobject` (`guid`, `pool_entry`, `chance`, `description`) VA
 (@OGUID + 25, @POOL + 6, 0, 'Bloodmyst Isle - Battered Chest (2849) 1'),
 (@OGUID + 26, @POOL + 7, 0, 'Bloodmyst Isle - Battered Chest (2849) 2'),
 (@OGUID + 27, @POOL + 7, 0, 'Bloodmyst Isle - Battered Chest (2849) 2'),
-(@OGUID + 28, @POOL + 7, 0, 'Bloodmyst Isle - Battered Chest (2849) 2'),
+(@OGUID + 28, @POOL + 8, 0, 'Bloodmyst Isle - Battered Chest (2849) 3'),
 (@OGUID + 29, @POOL + 8, 0, 'Bloodmyst Isle - Battered Chest (2849) 3'),
 (@OGUID + 30, @POOL + 8, 0, 'Bloodmyst Isle - Battered Chest (2849) 3'),
-(@OGUID + 31, @POOL + 8, 0, 'Bloodmyst Isle - Battered Chest (2849) 3'),
+(@OGUID + 31, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)'),
 (@OGUID + 32, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)'),
 (@OGUID + 33, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)'),
-(@OGUID + 34, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)'),
-(@OGUID + 35, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)');
+(@OGUID + 34, @POOL + 9, 0, 'Bloodmyst Isle - Large Battered Chest (75293)');
+
+-- Loot of Tattered Chest (2846), it only had a Recruit's Shirt
+DELETE FROM `gameobject_loot_template` WHERE `Entry` = 2278;
+INSERT INTO `gameobject_loot_template` (`Entry`, `Item`, `Reference`, `Chance`, `QuestRequired`, `LootMode`, `GroupId`, `MinCount`, `MaxCount`, `Comment`) VALUES
+(2278, 118, 0, 0, 0, 1, 1, 2, 3, 'Tattered Chest - Minor Healing Potion'),
+(2278, 858, 0, 0, 0, 1, 1, 1, 2, 'Tattered Chest - Lesser Healing Potion'),
+(2278, 2455, 0, 0, 0, 1, 1, 1, 2, 'Tattered Chest - Minor Mana Potion'),
+(2278, 414, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Dalaran Sharp'),
+(2278, 1179, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Ice Cold Milk'),
+(2278, 2287, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Haunch of Meat'),
+(2278, 4537, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Tel''Abim Banana'),
+(2278, 4541, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Freshly Baked Bread'),
+(2278, 4605, 0, 0, 0, 1, 2, 1, 1, 'Tattered Chest - Red-speckled Mushroom'),
+(2278, 765, 0, 0, 0, 1, 3, 1, 1, 'Tattered Chest - Silverleaf'),
+(2278, 783, 0, 0, 0, 1, 3, 1, 1, 'Tattered Chest - Light Hide'),
+(2278, 785, 0, 0, 0, 1, 3, 1, 2, 'Tattered Chest - Mageroyal'),
+(2278, 2318, 0, 0, 0, 1, 3, 2, 3, 'Tattered Chest - Light Leather'),
+(2278, 2447, 0, 0, 0, 1, 3, 2, 4, 'Tattered Chest - Peacebloom'),
+(2278, 2449, 0, 0, 0, 1, 3, 2, 3, 'Tattered Chest - Earthroot'),
+(2278, 2450, 0, 0, 0, 1, 3, 1, 2, 'Tattered Chest - Briarthorn'),
+(2278, 2589, 0, 0, 0, 1, 3, 1, 3, 'Tattered Chest - Linen Cloth'),
+(2278, 2770, 0, 0, 0, 1, 3, 2, 3, 'Tattered Chest - Copper Ore'),
+(2278, 2835, 0, 0, 0, 1, 3, 2, 3, 'Tattered Chest - Rough Stone'),
+(2278, 2996, 0, 0, 0, 1, 3, 1, 1, 'Tattered Chest - Bolt of Linen Cloth'),
+(2278, 774, 0, 9, 0, 1, 4, 1, 1, 'Tattered Chest - Malachite'),
+(2278, 818, 0, 9, 0, 1, 4, 1, 1, 'Tattered Chest - Tigerseye'),
+(2278, 1206, 0, 5, 0, 1, 4, 1, 1, 'Tattered Chest - Moss Agate'),
+(2278, 1210, 0, 6, 0, 1, 4, 1, 1, 'Tattered Chest - Shadowgem'),
+(2278, 2842, 0, 3, 0, 1, 4, 1, 2, 'Tattered Chest - Silver Bar'),
+(2278, 3577, 0, 2, 0, 1, 4, 1, 1, 'Tattered Chest - Gold Bar'),
+(2278, 38, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Recruit''s Shirt'),
+(2278, 1495, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Shoes'),
+(2278, 1497, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Cloak'),
+(2278, 1498, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Gloves'),
+(2278, 1499, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Pants'),
+(2278, 1501, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Tunic'),
+(2278, 1502, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Belt'),
+(2278, 1503, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Boots'),
+(2278, 1504, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Bracers'),
+(2278, 1506, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Gloves'),
+(2278, 1507, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Pants'),
+(2278, 1509, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Warped Leather Vest'),
+(2278, 1510, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Heavy Hammer'),
+(2278, 1511, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Commoner''s Sword'),
+(2278, 1512, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Crude Battle Axe'),
+(2278, 1513, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Old Greatsword'),
+(2278, 1514, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Rusty Warhammer'),
+(2278, 1515, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Rough Wooden Staff'),
+(2278, 1516, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Hatchet'),
+(2278, 1730, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Belt'),
+(2278, 1731, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Boots'),
+(2278, 1732, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Bracers'),
+(2278, 1734, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Gloves'),
+(2278, 1735, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Pants'),
+(2278, 1737, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Worn Mail Vest'),
+(2278, 2073, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Dwarven Hatchet'),
+(2278, 2214, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Wooden Buckler'),
+(2278, 2215, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Wooden Shield'),
+(2278, 2408, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Pattern: Fine Leather Gloves'),
+(2278, 2555, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Recipe: Swiftness Potion'),
+(2278, 2598, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Pattern: Red Linen Robe'),
+(2278, 2632, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Curved Dagger'),
+(2278, 2657, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Red Leather Bag'),
+(2278, 2763, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Fisherman Knife'),
+(2278, 2777, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Feeble Shortbow'),
+(2278, 2778, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Cheap Blunderbuss'),
+(2278, 2961, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Burnt Leather Vest'),
+(2278, 2971, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Spellbinder Boots'),
+(2278, 3207, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Hunting Bracers'),
+(2278, 3213, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Veteran Bracers'),
+(2278, 3374, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Belt'),
+(2278, 3375, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Calico Bracers'),
+(2278, 3651, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Veteran Shield'),
+(2278, 4408, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Schematic: Mechanical Squirrel Box'),
+(2278, 4561, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Scalping Tomahawk'),
+(2278, 4566, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Sturdy Quarterstaff'),
+(2278, 4569, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Staunch Hammer'),
+(2278, 4570, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Birchwood Maul'),
+(2278, 4577, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Compact Shotgun'),
+(2278, 4689, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Hunting Cloak'),
+(2278, 5069, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Fire Wand'),
+(2278, 5071, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Shadow Wand'),
+(2278, 5573, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Green Leather Bag'),
+(2278, 6267, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Disciple''s Pants'),
+(2278, 6268, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Pioneer Tunic'),
+(2278, 6269, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Pioneer Trousers'),
+(2278, 6271, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Pattern: Red Linen Vest'),
+(2278, 6336, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Infantry Tunic'),
+(2278, 6337, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Infantry Leggings'),
+(2278, 6510, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Infantry Gauntlets'),
+(2278, 6537, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Willow Boots'),
+(2278, 6542, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Willow Cape'),
+(2278, 6543, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Willow Bracers'),
+(2278, 8180, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Hunting Bow'),
+(2278, 9742, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Simple Cord'),
+(2278, 9747, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Simple Britches'),
+(2278, 9751, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Gypsy Sandals'),
+(2278, 9755, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Gypsy Gloves'),
+(2278, 9759, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Cadet Boots'),
+(2278, 9761, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Cadet Cloak'),
+(2278, 9762, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Cadet Gauntlets'),
+(2278, 15933, 0, 0, 0, 1, 5, 1, 1, 'Tattered Chest - Simple Branch');
 
 -- Ghostlands
 SET @OGUID := 4315;
