@@ -65,7 +65,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 18405 AND `id` = 1895;
 DELETE FROM `creature_addon` WHERE `guid` = 18405;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(18405, 184050, 0, 0, 0, 0, 0, NULL);
+(18405, 184050, 0, 0, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 184050;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (184050, 1, -411.535, 1526.66, 19.7699, NULL, 0, 8000, 0, 0, 0, 100, 0),
@@ -81,7 +81,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 90041 AND `id` = 95;
 DELETE FROM `creature_addon` WHERE `guid` = 90041;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(90041, 900410, 0, 0, 0, 0, 0, NULL);
+(90041, 900410, 0, 0, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 900410;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (900410, 1, -9969.15, 1456.27, 44.7192, NULL, 0, 0, 0, 0, 0, 100, 0),
@@ -126,7 +126,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 89873 AND `id` = 504;
 DELETE FROM `creature_addon` WHERE `guid` = 89873;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(89873, 898730, 0, 0, 0, 0, 0, NULL);
+(89873, 898730, 0, 0, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 898730;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (898730, 1, -9905.38, 1455.49, 40.5512, NULL, 0, 0, 0, 0, 0, 100, 0),
@@ -228,7 +228,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 130490 AND `id` = 31095;
 DELETE FROM `creature_addon` WHERE `guid` = 130490;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(130490, 1304900, 0, 0, 0, 0, 0, NULL);
+(130490, 1304900, 0, 50331648, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 1304900;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (1304900, 1, 2502.84, -5616.48, 432.943, NULL, 0, 0, 0, 0, 0, 100, 0),
@@ -242,7 +242,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 130491 AND `id` = 31095;
 DELETE FROM `creature_addon` WHERE `guid` = 130491;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(130491, 1304910, 0, 0, 0, 0, 0, NULL);
+(130491, 1304910, 0, 50331648, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 1304910;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (1304910, 1, 2472.95, -5595.96, 427.061, NULL, 0, 0, 0, 0, 0, 100, 0),
@@ -256,7 +256,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 130493 AND `id` = 31095;
 DELETE FROM `creature_addon` WHERE `guid` = 130493;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(130493, 1304930, 0, 0, 0, 0, 0, NULL);
+(130493, 1304930, 0, 50331648, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 1304930;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (1304930, 1, 2424.46, -5574.49, 430.977, NULL, 0, 0, 0, 0, 0, 100, 0),
@@ -270,7 +270,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 130494 AND `id` = 31095;
 DELETE FROM `creature_addon` WHERE `guid` = 130494;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(130494, 1304940, 0, 0, 0, 0, 0, NULL);
+(130494, 1304940, 0, 50331648, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 1304940;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (1304940, 1, 2465.76, -5620, 434.171, NULL, 0, 0, 0, 0, 0, 100, 0),

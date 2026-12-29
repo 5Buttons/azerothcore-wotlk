@@ -106,7 +106,7 @@ INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `positio
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 90783 AND `id` = 14275;
 DELETE FROM `creature_addon` WHERE `guid` = 90783;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(90783, 907830, 0, 0, 0, 0, 0, NULL);
+(90783, 907830, 0, 0, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 907830;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (907830, 1, -1316.82, -1212.59, 49.9032, NULL, 0, 0, 0, 0, 0, 100, 0),

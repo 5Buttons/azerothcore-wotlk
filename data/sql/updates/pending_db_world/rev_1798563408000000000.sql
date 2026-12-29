@@ -3,7 +3,7 @@
 UPDATE `creature` SET `wander_distance` = 0, `MovementType` = 2 WHERE `guid` = 12039 AND `id` = 1052;
 DELETE FROM `creature_addon` WHERE `guid` = 12039;
 INSERT INTO `creature_addon` (`guid`, `path_id`, `mount`, `bytes1`, `bytes2`, `emote`, `visibilityDistanceType`, `auras`) VALUES
-(12039, 120390, 0, 0, 0, 0, 0, NULL);
+(12039, 120390, 0, 0, 1, 0, 0, NULL);
 DELETE FROM `waypoint_data` WHERE `id` = 120390;
 INSERT INTO `waypoint_data` (`id`, `point`, `position_x`, `position_y`, `position_z`, `orientation`, `velocity`, `delay`, `smoothTransition`, `move_type`, `action`, `action_chance`, `wpguid`) VALUES
 (120390, 1, -2374.99, -2492.29, 82.2886, NULL, 0, 15000, 0, 0, 0, 100, 0),
