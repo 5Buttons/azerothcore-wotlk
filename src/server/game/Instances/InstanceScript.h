@@ -168,6 +168,10 @@ public:
     //This is to prevent players from entering during boss encounters.
     virtual bool IsEncounterInProgress() const;
 
+    // Keeps every living player in the instance in combat, gaps between waves and phases included.
+    // Separate from IsEncounterInProgress(), which some instances widen to lock the zone (VoA during Wintergrasp).
+    virtual bool IsEncounterCombatHeld() const { return InstanceScript::IsEncounterInProgress(); }
+
     // Called when a creature/gameobject is added to map or removed from map.
     // Insert/Remove objectguid to dynamic guid store
     void OnCreatureCreate(Creature* creature) override;

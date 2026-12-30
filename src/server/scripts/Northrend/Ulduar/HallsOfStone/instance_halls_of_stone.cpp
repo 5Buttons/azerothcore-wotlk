@@ -105,6 +105,8 @@ public:
             return false;
         }
 
+        bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
+
         void OnUnitDeath(Unit* unit) override
         {
             if (unit->IsPlayer() && GetBossState(BOSS_TRIBUNAL_OF_AGES) == IN_PROGRESS)

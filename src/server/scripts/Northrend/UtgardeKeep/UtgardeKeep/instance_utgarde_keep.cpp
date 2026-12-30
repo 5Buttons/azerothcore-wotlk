@@ -80,6 +80,8 @@ public:
             return false;
         }
 
+        bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
+
         bool SetBossState(uint32 type, EncounterState state) override
         {
             if (!InstanceScript::SetBossState(type, state))

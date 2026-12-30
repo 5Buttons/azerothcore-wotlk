@@ -97,6 +97,8 @@ public:
             return _encounterStatus == IN_PROGRESS;
         }
 
+        bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
+
         void OnCreatureCreate(Creature* creature) override
         {
             InstanceScript::OnCreatureCreate(creature);

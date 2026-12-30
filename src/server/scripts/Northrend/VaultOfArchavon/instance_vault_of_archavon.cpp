@@ -132,11 +132,20 @@ public:
             }
         }
 
-        bool IsEncounterInProgress() const override
+        // Only the bosses: IsEncounterInProgress() also locks the zone around Wintergrasp
+        bool IsEncounterCombatHeld() const override
         {
             for (uint8 i = 0; i < MAX_ENCOUNTER; ++i)
                 if (m_auiEncounter[i] == IN_PROGRESS)
                     return true;
+
+            return false;
+        }
+
+        bool IsEncounterInProgress() const override
+        {
+            if (IsEncounterCombatHeld())
+                return true;
 
             if (!sWorld->getBoolConfig(CONFIG_WINTERGRASP_KICK_VOA_PLAYERS))
                 return false;

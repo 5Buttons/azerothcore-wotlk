@@ -438,6 +438,11 @@ bool InstanceScript::SetBossState(uint32 id, EncounterState state)
             if (minion)
                 UpdateMinionState(minion, state);
 
+        instance->DoForAllPlayers([](Player* player)
+        {
+            player->GetCombatManager().RefreshEncounterCombatHold();
+        });
+
         return true;
     }
     return false;

@@ -27,6 +27,8 @@
 #include "Containers.h"
 #include "Creature.h"
 #include "CreatureAI.h"
+#include "InstanceScript.h"
+#include "Map.h"
 #include "Player.h"
 #include "ScriptMgr.h"
 #include "ThreatManager.h"
@@ -173,6 +175,29 @@ void CombatManager::Update(uint32 tdiff)
         else
             ++it;
     }
+
+    // Instance overrides can start or end an encounter without SetBossState, and a held player
+    // who leaves the instance has no reference left whose end would clear the flag, so poll
+    if (_owner->IsPlayer())
+    {
+        if (_encounterHoldTimer <= tdiff)
+        {
+            _encounterHoldTimer = IN_MILLISECONDS;
+            UpdateOwnerCombatState();
+        }
+        else
+            _encounterHoldTimer -= tdiff;
+    }
+}
+
+bool CombatManager::IsHeldInCombatByEncounter() const
+{
+    Player const* player = _owner->ToPlayer();
+    if (!player || !player->IsInWorld() || !player->IsAlive() || player->IsGameMaster() || !player->GetMap()->IsDungeon())
+        return false;
+
+    InstanceScript const* instance = player->GetInstanceScript();
+    return instance && instance->IsEncounterCombatHeld();
 }
 
 bool CombatManager::HasPvECombat() const
@@ -409,7 +434,7 @@ void CombatManager::PurgeReference(ObjectGuid const& guid, bool pvp)
 
 bool CombatManager::UpdateOwnerCombatState() const
 {
-    bool const combatState = HasCombat();
+    bool const combatState = HasCombat() || IsHeldInCombatByEncounter();
     if (combatState == _owner->IsInCombat())
         return false;
 

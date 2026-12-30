@@ -153,6 +153,9 @@ public:
     void RevalidateCombat();
     void EndAllPvPCombat();
     void EndAllCombat() { EndAllPvECombat(); EndAllPvPCombat(); }
+    // Re-evaluates a player's combat flag against the instance encounter hold (see InstanceScript::IsEncounterCombatHeld)
+    void RefreshEncounterCombatHold() { UpdateOwnerCombatState(); }
+    bool IsHeldInCombatByEncounter() const;
 
     CombatManager(CombatManager const&) = delete;
     CombatManager& operator=(CombatManager const&) = delete;
@@ -165,6 +168,7 @@ private:
     Unit* const _owner;
     EvadeState _evadeState;
     uint32 _evadeTimer;
+    uint32 _encounterHoldTimer = 0;
     std::unordered_map<ObjectGuid, CombatReference*> _pveRefs;
     std::unordered_map<ObjectGuid, PvPCombatReference*> _pvpRefs;
 

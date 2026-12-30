@@ -232,6 +232,8 @@ public:
         return (instance->HavePlayers() && _waveNumber) || _isLichKingFightActive;
     }
 
+    bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
+
     void OnCreatureCreate(Creature* creature) override
     {
         InstanceScript::OnCreatureCreate(creature);

@@ -55,6 +55,8 @@ public:
             return false;
         }
 
+        bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
+
         void OnPlayerEnter(Player* player) override
         {
             InstanceScript::OnPlayerEnter(player);

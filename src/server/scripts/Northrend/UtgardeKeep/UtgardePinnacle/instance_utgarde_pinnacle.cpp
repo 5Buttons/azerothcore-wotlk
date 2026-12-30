@@ -94,6 +94,8 @@ public:
 
             return false;
         }
+
+        bool IsEncounterCombatHeld() const override { return IsEncounterInProgress(); }
         void OnCreatureCreate(Creature* pCreature) override
         {
             switch (pCreature->GetEntry())

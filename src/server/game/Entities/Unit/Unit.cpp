@@ -10500,8 +10500,8 @@ void Unit::ClearInCombat(bool keepPvPForOthers)
     else
         GetCombatManager().EndAllCombat();
     // If flag is still set (e.g. set by old code path without CombatReference),
-    // remove it directly.
-    if (IsInCombat())
+    // remove it directly. A boss encounter in progress keeps players in combat regardless.
+    if (IsInCombat() && !GetCombatManager().IsHeldInCombatByEncounter())
         RemoveUnitFlag(UNIT_FLAG_IN_COMBAT);
 
     // Player's state will be cleared in Player::UpdateContestedPvP
