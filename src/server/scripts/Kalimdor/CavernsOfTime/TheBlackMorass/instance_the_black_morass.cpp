@@ -158,9 +158,13 @@ public:
                     case DATA_CHRONO_LORD_DEJA:
                     case DATA_TEMPORUS:
                     {
+                        // no break if the next portal opened during the boss fight
+                        if (_currentRift != (type == DATA_CHRONO_LORD_DEJA ? 6 : 12))
+                            break;
+
                         _noBossSpawnDelay = false;
 
-                        _scheduler.Schedule(2min + 30s, [this](TaskContext)
+                        _scheduler.Schedule(122s, [this](TaskContext)
                         {
                             _noBossSpawnDelay = true;
                             ScheduleNextPortal(0s, Position(0.0f, 0.0f, 0.0f, 0.0f));
@@ -191,12 +195,17 @@ public:
             }
         }
 
+        Milliseconds GetNextPortalDelay() const
+        {
+            return _currentRift > 12 ? 90s : 120s;
+        }
+
         void ScheduleNextPortal(Milliseconds time, Position lastPosition)
         {
             // only one rift can be scheduled at any time
             _scheduler.CancelGroup(CONTEXT_GROUP_RIFTS);
 
-            _scheduler.Schedule(time, [this, lastPosition](TaskContext context)
+            _scheduler.Schedule(time, CONTEXT_GROUP_RIFTS, [this, lastPosition](TaskContext context)
             {
                 if (GetCreature(DATA_MEDIVH))
                 {
@@ -230,12 +239,10 @@ public:
                         instance->SummonCreature(NPC_TIME_RIFT, spawnPos);
 
                         // queue next portal if group doesn't kill keepers fast enough
-                        context.Repeat((_currentRift >= 13 ? 2min : 90s));
+                        context.Repeat(GetNextPortalDelay());
                     }
                     // if no rift positions are available, the next rift will be scheduled in OnCreatureRemove
                 }
-
-                context.SetGroup(CONTEXT_GROUP_RIFTS);
             });
         }
 
@@ -278,14 +285,11 @@ public:
                 case NPC_TIME_RIFT:
                     if (_currentRift < 18 && _noBossSpawnDelay && _eventStatus == EVENT_IN_PROGRESS)
                     {
-                        if (_availableRiftPositions.size() < 3)
-                        {
-                            ScheduleNextPortal((_currentRift >= 13 ? 2min : 90s), creature->GetHomePosition());
-                        }
-                        else
-                        {
+                        // the pending timer keeps running while other rifts are open, unless all positions were taken
+                        if (_availableRiftPositions.empty())
+                            ScheduleNextPortal(GetNextPortalDelay(), creature->GetHomePosition());
+                        else if (_availableRiftPositions.size() >= 3)
                             ScheduleNextPortal(1s, creature->GetHomePosition());
-                        }
                     }
 
                     _availableRiftPositions.push_back(creature->GetHomePosition());
