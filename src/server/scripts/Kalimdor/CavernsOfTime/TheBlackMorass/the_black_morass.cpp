@@ -272,8 +272,8 @@ struct npc_time_rift : public NullCreatureAI
         }
 
         waveMobIndex = 0;
-        events.ScheduleEvent(EVENT_SUMMON_AT_RIFT, 30s);
-        events.ScheduleEvent(EVENT_SUMMON_BOSS, 15s);
+        events.ScheduleEvent(EVENT_SUMMON_AT_RIFT, 16s);
+        events.ScheduleEvent(EVENT_SUMMON_BOSS, 6s);
     }
 
     void JustSummoned(Creature* creature) override
