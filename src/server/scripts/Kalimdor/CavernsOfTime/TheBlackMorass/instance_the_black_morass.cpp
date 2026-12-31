@@ -21,6 +21,7 @@
 #include "the_black_morass.h"
 #include "WorldStateDefines.h"
 #include "WorldStatePackets.h"
+#include <algorithm>
 
 const Position PortalLocation[4] =
 {
@@ -164,11 +165,8 @@ public:
 
                         _noBossSpawnDelay = false;
 
-                        _scheduler.Schedule(122s, [this](TaskContext)
-                        {
-                            _noBossSpawnDelay = true;
-                            ScheduleNextPortal(0s, Position(0.0f, 0.0f, 0.0f, 0.0f));
-                        });
+                        // the break never delays a portal that is already due earlier
+                        ScheduleNextPortal(std::min<Milliseconds>(122s, _scheduler.GetNextGroupOccurrence(CONTEXT_GROUP_RIFTS)), Position(0.0f, 0.0f, 0.0f, 0.0f));
 
                         break;
                     }
@@ -197,7 +195,17 @@ public:
 
         Milliseconds GetNextPortalDelay() const
         {
-            return _currentRift > 12 ? 90s : 120s;
+            // bosses get more time than rift keepers
+            if (_currentRift == 6)
+                return 240s;
+
+            if (_currentRift == 12)
+                return 360s;
+
+            if (_currentRift < 6)
+                return 120s;
+
+            return _currentRift < 12 ? 100s : 80s;
         }
 
         void ScheduleNextPortal(Milliseconds time, Position lastPosition)
@@ -207,10 +215,12 @@ public:
 
             _scheduler.Schedule(time, CONTEXT_GROUP_RIFTS, [this, lastPosition](TaskContext context)
             {
+                _noBossSpawnDelay = true;
+
                 if (GetCreature(DATA_MEDIVH))
                 {
-                    // Spawning prevented: after-boss-delay or event failed/not started or last portal spawned
-                    if (!_noBossSpawnDelay || _eventStatus == EVENT_PREPARE || _currentRift >= 18)
+                    // Spawning prevented: event failed/not started or last portal spawned
+                    if (_eventStatus == EVENT_PREPARE || _currentRift >= 18)
                     {
                         return;
                     }
