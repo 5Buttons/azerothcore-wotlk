@@ -70,6 +70,7 @@ enum TrialOfTheCrusaderObjectData
     DATA_DARKBANE,
     DATA_LICH_KING,
     DATA_ANUBARAK,
+    DATA_TIRION_ANUBARAK,
 
     // GameObjects
     DATA_MAIN_GATE,
@@ -110,6 +111,7 @@ enum Events
     EVENT_SUMMON_BARRETT,
 
     EVENT_SCENE_101,
+    EVENT_SUMMON_FIZZLEBANG,
     EVENT_SCENE_102,
     EVENT_SCENE_103,
     EVENT_WILFRED_TALK_EMOTE,
@@ -130,10 +132,9 @@ enum Events
     EVENT_SCENE_202,
     EVENT_SCENE_203,
     EVENT_SCENE_204,
-    EVENT_SCENE_205,
-    EVENT_SUMMON_CHAMPIONS,
     EVENT_CHAMPIONS_ATTACK,
     EVENT_SCENE_FACTION_CHAMPIONS_DEAD,
+    EVENT_SCENE_206,
 
     EVENT_SCENE_301,
     EVENT_SCENE_302,
@@ -141,6 +142,7 @@ enum Events
     EVENT_SCENE_304,
     EVENT_VALKYRIES_ATTACK,
     EVENT_SCENE_VALKYR_DEAD,
+    EVENT_SCENE_305,
 
     EVENT_SCENE_401,
     EVENT_SCENE_402,
@@ -155,6 +157,7 @@ enum Events
     EVENT_SCENE_410,
     EVENT_SCENE_501,
     EVENT_SCENE_502,
+    EVENT_SCENE_503,
     EVENT_RESPAWN_ANUBARAK,
 };
 
@@ -167,6 +170,7 @@ enum NPCs
     NPC_BARRETT_VALKYR                              = 35770,
     NPC_BARRETT_LICH_KING                           = 35771,
     NPC_TIRION                                      = 34996,
+    NPC_TIRION_ANUBARAK                             = 36095,
     NPC_GARROSH                                     = 34995,
     NPC_THRALL                                      = 34994,
     NPC_VARIAN                                      = 34990,
@@ -305,7 +309,6 @@ enum TrialOfTheCrusaderTexts
 
     // Lord Jaraxxus
     SAY_STAGE_1_05            = 0,
-    SAY_STAGE_1_06_1          = 9,
 
     //  The Lich King
     SAY_STAGE_4_02            = 0,
@@ -313,8 +316,8 @@ enum TrialOfTheCrusaderTexts
     SAY_STAGE_4_04            = 2,
 
     // Highlord Tirion Fordring - 36095
-    SAY_STAGE_4_06            = 17,
-    SAY_STAGE_4_07            = 18,
+    SAY_STAGE_4_06            = 0,
+    SAY_STAGE_4_07            = 1,
 };
 
 Position const Locs[] =

@@ -246,6 +246,8 @@ struct boss_twin_valkyrAI : public ScriptedAI
     void JustEngagedWith(Unit* /*who*/) override
     {
         me->setActive(true);
+        if (pInstance)
+            pInstance->SetBossState(BOSS_TWIN_VALKYR, IN_PROGRESS);
         me->LowerPlayerDamageReq(me->GetMaxHealth());
         DoZoneInCombat();
         if (Creature* twin = GetSister())

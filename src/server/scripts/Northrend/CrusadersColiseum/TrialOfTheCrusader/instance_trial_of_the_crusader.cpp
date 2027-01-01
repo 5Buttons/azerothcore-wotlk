@@ -86,6 +86,7 @@ ObjectData const creatureData[] =
     { NPC_BARRETT_VALKYR,            DATA_BARRETT               },
     { NPC_BARRETT_LICH_KING,         DATA_BARRETT               },
     { NPC_TIRION,                    DATA_TIRION                },
+    { NPC_TIRION_ANUBARAK,           DATA_TIRION_ANUBARAK       },
     { NPC_FIZZLEBANG,                DATA_FIZZLEBANG            },
     { NPC_GARROSH,                   DATA_GARROSH               },
     { NPC_VARIAN,                    DATA_VARIAN                },
@@ -363,7 +364,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 {
                     HandleGameObject(DATA_ENTER_GATE, true);
                     _instanceProgress = INSTANCE_PROGRESS_JARAXXUS_DEAD;
-                    _events.RescheduleEvent(EVENT_SCENE_110, 2500ms);
+                    _events.RescheduleEvent(EVENT_SCENE_110, 6s);
                     SaveToDB();
                 }
                 break;
@@ -373,7 +374,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                     if (Creature* tirion = GetCreature(DATA_TIRION))
                         tirion->CastSpell(tirion, SPELL_FACTION_CHAMPIONS_KILL_CREDIT, true);
                     _instanceProgress = INSTANCE_PROGRESS_FACTION_CHAMPIONS_DEAD;
-                    _events.RescheduleEvent(EVENT_SCENE_FACTION_CHAMPIONS_DEAD, 2500ms);
+                    _events.RescheduleEvent(EVENT_SCENE_FACTION_CHAMPIONS_DEAD, 0ms);
 
                     for (ObjectGuid const& guid : _championGUIDs)
                         if (Creature* champion = instance->GetCreature(guid))
@@ -398,12 +399,14 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 }
                 break;
             case BOSS_TWIN_VALKYR:
-                if (state == DONE)
+                if (state == IN_PROGRESS)
+                    HandleGameObject(DATA_ENTER_GATE, false);
+                else if (state == DONE)
                 {
                     _instanceProgress = INSTANCE_PROGRESS_VALKYR_DEAD;
                     DoUpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILL_CREATURE, NPC_LIGHTBANE, 1);
                     DoUpdateAchievementCriteria(ACHIEVEMENT_CRITERIA_TYPE_KILL_CREATURE, NPC_DARKBANE, 1);
-                    _events.RescheduleEvent(EVENT_SCENE_VALKYR_DEAD, 2500ms);
+                    _events.RescheduleEvent(EVENT_SCENE_VALKYR_DEAD, 1400ms);
                     HandleGameObject(DATA_ENTER_GATE, true);
                     SaveToDB();
                 }
@@ -418,13 +421,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                     HandleGameObject(DATA_WEB_DOOR, true);
                     SaveToDB();
 
-                    if (Creature* tirion = GetCreature(DATA_TIRION))
-                    {
-                        tirion->UpdatePosition(Locs[LOC_TIRION_FINAL], true);
-                        tirion->StopMovingOnCurrentPos();
-                        tirion->SetFacingTo(Locs[LOC_TIRION_FINAL].GetOrientation());
-                        _events.RescheduleEvent(EVENT_SCENE_501, 20s);
-                    }
+                    _events.RescheduleEvent(EVENT_SCENE_501, 400ms);
                     if (GameObject* floor = GetGameObject(DATA_FLOOR))
                         floor->SetDestructibleState(GO_DESTRUCTIBLE_REBUILDING, nullptr, true);
                 }
@@ -564,25 +561,28 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 SummonBarrett();
                 break;
             case EVENT_SCENE_101:
+                CreatureTalk(DATA_TIRION, SAY_STAGE_1_01);
+                _events.RescheduleEvent(EVENT_SUMMON_FIZZLEBANG, 6100ms);
+
+                // move Icehowl to side, can't remove corpse because of loot!
+                if (Creature* icehowl = GetCreature(DATA_ICEHOWL))
+                {
+                    icehowl->UpdatePosition(513.19f, 139.48f, 395.22f, 3 * M_PI / 2, true);
+                    icehowl->StopMovingOnCurrentPos();
+                    icehowl->DestroyForVisiblePlayers();
+                }
+                break;
+            case EVENT_SUMMON_FIZZLEBANG:
+                HandleGameObject(DATA_MAIN_GATE, true);
                 if (Creature* tirion = GetCreature(DATA_TIRION))
                 {
-                    HandleGameObject(DATA_MAIN_GATE, true);
-                    tirion->AI()->Talk(SAY_STAGE_1_01);
                     if (Creature* fizzlebang = tirion->SummonCreature(NPC_FIZZLEBANG, Locs[LOC_BEHIND_GATE], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000))
                     {
                         fizzlebang->AddUnitMovementFlag(MOVEMENTFLAG_WALKING);
                         fizzlebang->GetMotionMaster()->MovePoint(0, Locs[LOC_BEHIND_GATE].GetPositionX(), Locs[LOC_BEHIND_GATE].GetPositionY() - 65.0f, Locs[LOC_BEHIND_GATE].GetPositionZ() - 1.0f);
                     }
-                    _events.RescheduleEvent(EVENT_SCENE_102, 20s);
-
-                    // move Icehowl to side, can't remove corpse because of loot!
-                    if (Creature* icehowl = GetCreature(DATA_ICEHOWL))
-                    {
-                        icehowl->UpdatePosition(513.19f, 139.48f, 395.22f, 3 * M_PI / 2, true);
-                        icehowl->StopMovingOnCurrentPos();
-                        icehowl->DestroyForVisiblePlayers();
-                    }
                 }
+                _events.RescheduleEvent(EVENT_SCENE_102, 23800ms);
                 break;
             case EVENT_SCENE_102:
                 HandleGameObject(DATA_MAIN_GATE, false);
@@ -644,7 +644,6 @@ struct instance_trial_of_the_crusader : public InstanceScript
             case EVENT_SCENE_108:
                 if (Creature* jaraxxus = GetCreature(DATA_JARAXXUS))
                 {
-                    jaraxxus->AI()->Talk(SAY_STAGE_1_06_1);
                     if (Creature* fizzlebang = GetCreature(DATA_FIZZLEBANG))
                     {
                         jaraxxus->CastSpell(fizzlebang, SPELL_FEL_LIGHTNING, true);
@@ -666,15 +665,15 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 break;
             case EVENT_SCENE_110:
                 CreatureTalk(DATA_TIRION, SAY_STAGE_1_08);
-                _events.RescheduleEvent(EVENT_SCENE_111, 18s);
+                _events.RescheduleEvent(EVENT_SCENE_111, 14500ms);
                 break;
             case EVENT_SCENE_111:
                 CreatureTalk(DATA_GARROSH, SAY_STAGE_1_09);
-                _events.RescheduleEvent(EVENT_SCENE_112, 9s);
+                _events.RescheduleEvent(EVENT_SCENE_112, 10900ms);
                 break;
             case EVENT_SCENE_112:
                 CreatureTalk(DATA_VARIAN, SAY_STAGE_1_10);
-                _events.RescheduleEvent(EVENT_SCENE_113, 5s);
+                _events.RescheduleEvent(EVENT_SCENE_113, 8500ms);
                 break;
             case EVENT_SCENE_113:
                 CreatureTalk(DATA_TIRION, SAY_STAGE_1_11);
@@ -690,46 +689,28 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 }
 
                 CreatureTalk(DATA_TIRION, SAY_STAGE_2_01);
-                _events.RescheduleEvent(EVENT_SCENE_202, 9s);
+                SummonFactionChampions();
+                _events.RescheduleEvent(EVENT_SCENE_202, 8700ms);
                 break;
             case EVENT_SCENE_202:
                 if (GetTeamIdInInstance() == TEAM_ALLIANCE)
-                {
                     CreatureTalk(DATA_GARROSH, SAY_STAGE_2_02h);
-                    _events.RescheduleEvent(EVENT_SCENE_203, 15s);
-                }
                 else
-                {
                     CreatureTalk(DATA_VARIAN, SAY_STAGE_2_02a);
-                    _events.RescheduleEvent(EVENT_SCENE_203, 18s);
-                }
+
+                _events.RescheduleEvent(EVENT_SCENE_203, 15800ms);
                 break;
             case EVENT_SCENE_203:
                 CreatureTalk(DATA_TIRION, SAY_STAGE_2_03);
-                _events.RescheduleEvent(EVENT_SCENE_204, 5s);
+                _events.RescheduleEvent(EVENT_SCENE_204, 6100ms);
                 break;
             case EVENT_SCENE_204:
                 if (GetTeamIdInInstance() == TEAM_ALLIANCE)
-                {
                     CreatureTalk(DATA_GARROSH, SAY_STAGE_2_04h);
-                    _events.RescheduleEvent(EVENT_SCENE_205, 6s);
-                }
                 else
-                {
                     CreatureTalk(DATA_VARIAN, SAY_STAGE_2_04a);
-                    _events.RescheduleEvent(EVENT_SCENE_205, 5s);
-                }
 
-                _events.RescheduleEvent(EVENT_SUMMON_CHAMPIONS, 2500ms);
-                break;
-            case EVENT_SCENE_205:
-                if (GetTeamIdInInstance() == TEAM_ALLIANCE)
-                    CreatureTalk(DATA_VARIAN, SAY_STAGE_2_05a);
-                else
-                    CreatureTalk(DATA_GARROSH, SAY_STAGE_2_05h);
-                break;
-            case EVENT_SUMMON_CHAMPIONS:
-                SummonFactionChampions();
+                FactionChampionsJumpDown();
                 HandleGameObject(DATA_ENTER_GATE, false);
                 _events.RescheduleEvent(EVENT_CHAMPIONS_ATTACK, 4s);
                 break;
@@ -750,33 +731,50 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 SetBossState(BOSS_FACTION_CHAMPIONS, IN_PROGRESS);
                 break;
             case EVENT_SCENE_FACTION_CHAMPIONS_DEAD:
+                if (GetTeamIdInInstance() == TEAM_ALLIANCE)
+                    CreatureTalk(DATA_VARIAN, SAY_STAGE_2_05a);
+                else
+                    CreatureTalk(DATA_GARROSH, SAY_STAGE_2_05h);
+
+                _events.RescheduleEvent(EVENT_SCENE_206, 6s);
+                break;
+            case EVENT_SCENE_206:
                 CreatureTalk(DATA_TIRION, SAY_STAGE_2_06);
-                SummonBarrett();
+                _events.RescheduleEvent(EVENT_SUMMON_BARRETT, 23800ms);
                 break;
             case EVENT_SCENE_301:
-                CreatureTalk(DATA_TIRION, SAY_STAGE_3_01);
-                _events.RescheduleEvent(EVENT_SCENE_302, 13s);
+                // A retry after a wipe skips the introduction
+                if (GetBossState(BOSS_TWIN_VALKYR) == FAIL)
+                {
+                    CreatureTalk(DATA_TIRION, SAY_STAGE_3_02);
+                    _events.RescheduleEvent(EVENT_SCENE_302, 5s);
+                }
+                else
+                {
+                    CreatureTalk(DATA_TIRION, SAY_STAGE_3_01);
+                    _events.RescheduleEvent(EVENT_SCENE_302, 15100ms);
+                }
                 break;
             case EVENT_SCENE_302:
-                CreatureTalk(DATA_TIRION, SAY_STAGE_3_02);
-                _events.RescheduleEvent(EVENT_SCENE_303, 3s);
-                break;
-            case EVENT_SCENE_303:
-                HandleGameObject(DATA_ENTER_GATE, false);
                 if (Creature* tirion = GetCreature(DATA_TIRION))
                 {
-                    HandleGameObject(DATA_MAIN_GATE, true);
-                    if (Creature* lightbane = tirion->SummonCreature(NPC_LIGHTBANE, Locs[LOC_VALKYR_RIGHT], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 630000000))
-                        lightbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_RIGHT].GetPositionX(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionY(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionZ());
-                    if (Creature* darkbane = tirion->SummonCreature(NPC_DARKBANE, Locs[LOC_VALKYR_LEFT], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 630000000))
-                        darkbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_LEFT].GetPositionX(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionY(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionZ());
+                    tirion->SummonCreature(NPC_LIGHTBANE, Locs[LOC_VALKYR_RIGHT], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 630000000);
+                    tirion->SummonCreature(NPC_DARKBANE, Locs[LOC_VALKYR_LEFT], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 630000000);
                 }
 
-                _events.RescheduleEvent(EVENT_SCENE_304, 6250ms);
+                _events.RescheduleEvent(EVENT_SCENE_303, 3300ms);
+                break;
+            case EVENT_SCENE_303:
+                HandleGameObject(DATA_MAIN_GATE, true);
+                if (Creature* lightbane = GetCreature(DATA_LIGHTBANE))
+                    lightbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_RIGHT].GetPositionX(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionY(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionZ());
+                if (Creature* darkbane = GetCreature(DATA_DARKBANE))
+                    darkbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_LEFT].GetPositionX(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionY(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionZ());
+
+                _events.RescheduleEvent(EVENT_SCENE_304, 8100ms);
                 break;
             case EVENT_SCENE_304:
                 HandleGameObject(DATA_MAIN_GATE, false);
-                SetBossState(BOSS_TWIN_VALKYR, IN_PROGRESS);
                 if (Creature* lightbane = GetCreature(DATA_LIGHTBANE))
                     lightbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionX(), Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionY(), Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionZ());
                 if (Creature* darkbane = GetCreature(DATA_DARKBANE))
@@ -795,13 +793,15 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 }
                 break;
             case EVENT_SCENE_VALKYR_DEAD:
+                SummonBarrett();
+                _events.RescheduleEvent(EVENT_SCENE_305, 3600ms);
+                _events.RescheduleEvent(EVENT_SCENE_401, 60s);
+                break;
+            case EVENT_SCENE_305:
                 if (GetTeamIdInInstance() == TEAM_ALLIANCE)
                     CreatureTalk(DATA_VARIAN, SAY_STAGE_3_03a);
                 else
                     CreatureTalk(DATA_GARROSH, SAY_STAGE_3_03h);
-                SummonBarrett();
-
-                _events.RescheduleEvent(EVENT_SCENE_401, 60s);
                 break;
             case EVENT_SCENE_401:
                 if (Creature* barrett = GetCreature(DATA_BARRETT))
@@ -903,19 +903,23 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 }
                 break;
             case EVENT_SCENE_501:
-                if (Creature* tirion = GetCreature(DATA_TIRION))
+                // Tirion stays upstairs, another one is waiting in Anub'arak's chamber
+                if (Creature* tirion = instance->SummonCreature(NPC_TIRION_ANUBARAK, Locs[LOC_TIRION_FINAL]))
                 {
-                    tirion->AI()->Talk(SAY_STAGE_4_06);
                     tirion->SummonCreature(NPC_ARGENT_MAGE, Locs[LOC_MAGE]);
                     tirion->SummonGameObject(GO_PORTAL_TO_DALARAN, 668.15f, 134.57f, 142.12f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 630000000);
                 }
 
-                _events.RescheduleEvent(EVENT_SCENE_502, 20s);
+                _events.RescheduleEvent(EVENT_SCENE_502, 19600ms);
                 break;
             case EVENT_SCENE_502:
+                CreatureTalk(DATA_TIRION_ANUBARAK, SAY_STAGE_4_06);
+                _events.RescheduleEvent(EVENT_SCENE_503, 20s);
+                break;
+            case EVENT_SCENE_503:
                 if (uint32 tributeChest = GetTributeChestEntry())
                 {
-                    if (Creature* tirion = GetCreature(DATA_TIRION))
+                    if (Creature* tirion = GetCreature(DATA_TIRION_ANUBARAK))
                     {
                         tirion->AI()->Talk(SAY_STAGE_4_07);
                         if (GameObject* chest = tirion->SummonGameObject(tributeChest, 665.12f, 143.78f, 142.12f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 90000000))
@@ -1136,12 +1140,26 @@ private:
 
         // _killCounter can still hold the Jormungar kill count from the Northrend Beasts
         _killCounter = 0;
-        uint8 finalPosIndex = 10;
-        for (uint32 entry : champions)
+        uint8 const firstPosIndex = isAllianceRaid ? 0 : 5;
+        for (std::size_t i = 0; i < champions.size(); ++i)
         {
-            if (Creature* champion = instance->SummonCreature(entry, FactionChampionLoc[urand(0, 4) + (isAllianceRaid ? 0 : 5)]))
-            {
+            // They watch from the stands until Tirion allows the fight
+            // shortcut: 5 known spots for up to 10 champions, so some share one; replace with sniffed positions
+            Position pos = FactionChampionLoc[firstPosIndex + i % 5];
+            pos.SetOrientation(pos.GetAbsoluteAngle(Locs[LOC_CENTER]));
+            if (Creature* champion = instance->SummonCreature(champions[i], pos))
                 _championGUIDs.push_back(champion->GetGUID());
+        }
+    }
+
+    void FactionChampionsJumpDown()
+    {
+        bool const isAllianceRaid = GetTeamIdInInstance() == TEAM_ALLIANCE;
+        uint8 finalPosIndex = 10;
+        for (ObjectGuid const& guid : _championGUIDs)
+        {
+            if (Creature* champion = instance->GetCreature(guid))
+            {
                 // Horde raids get the final positions mirrored across the arena center
                 Position const& finalPos = FactionChampionLoc[finalPosIndex];
                 float const x = isAllianceRaid ? finalPos.GetPositionX() : Locs[LOC_CENTER].GetPositionX() * 2 - finalPos.GetPositionX();
