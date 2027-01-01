@@ -271,9 +271,9 @@ public:
                     me->SetReactState(REACT_AGGRESSIVE);
                     _phase = PHASE_GROUND;
 
-                    _events.ScheduleEvent(EVENT_SKADI_CRUSH, 8s);
-                    _events.ScheduleEvent(EVENT_SKADI_SPEAR, 11s);
-                    _events.ScheduleEvent(EVENT_SKADI_WHIRLWIND, 23s);
+                    _events.ScheduleEvent(EVENT_SKADI_CRUSH, 30s);
+                    _events.ScheduleEvent(EVENT_SKADI_SPEAR, 25s);
+                    _events.ScheduleEvent(EVENT_SKADI_WHIRLWIND, 10s);
                     break;
             }
         }
@@ -318,17 +318,16 @@ public:
             {
                 case EVENT_SKADI_CRUSH:
                     DoCastVictim(SPELL_CRUSH);
-                    _events.Repeat(8s);
+                    _events.Repeat(10s, 15s);
                     break;
                 case EVENT_SKADI_SPEAR:
                     if (Unit* target = SelectTarget(SelectTargetMethod::Random, 0))
                         DoCast(target, SPELL_POISONED_SPEAR);
-                    _events.Repeat(10s);
+                    _events.Repeat(10s, 15s);
                     break;
                 case EVENT_SKADI_WHIRLWIND:
                     DoCast(me, SPELL_WHIRLWIND);
-                    _events.Repeat(15s, 20s);
-                    _events.DelayEvents(10s);
+                    _events.Repeat(23s);
                     break;
             }
 
