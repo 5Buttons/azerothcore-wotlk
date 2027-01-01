@@ -18,6 +18,7 @@
 #include "Containers.h"
 #include "GameTime.h"
 #include "InstanceMapScript.h"
+#include "MoveSplineInit.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
 #include "trial_of_the_crusader.h"
@@ -250,7 +251,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                         _events.RescheduleEvent(EVENT_SCENE_004, 0ms);
                         break;
                     case INSTANCE_PROGRESS_BEASTS_DEAD:
-                        _events.RescheduleEvent(EVENT_SCENE_101, 0ms);
+                        _events.RescheduleEvent(EVENT_SCENE_101, 1600ms);
                         break;
                     case INSTANCE_PROGRESS_JARAXXUS_INTRO_DONE:
                         _events.RescheduleEvent(EVENT_JARAXXUS_ATTACK, 0ms);
@@ -576,10 +577,10 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 HandleGameObject(DATA_MAIN_GATE, true);
                 if (Creature* tirion = GetCreature(DATA_TIRION))
                 {
-                    if (Creature* fizzlebang = tirion->SummonCreature(NPC_FIZZLEBANG, Locs[LOC_BEHIND_GATE], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000))
+                    if (Creature* fizzlebang = tirion->SummonCreature(NPC_FIZZLEBANG, Locs[LOC_FIZZLEBANG], TEMPSUMMON_CORPSE_TIMED_DESPAWN, 300000))
                     {
                         fizzlebang->AddUnitMovementFlag(MOVEMENTFLAG_WALKING);
-                        fizzlebang->GetMotionMaster()->MovePoint(0, Locs[LOC_BEHIND_GATE].GetPositionX(), Locs[LOC_BEHIND_GATE].GetPositionY() - 65.0f, Locs[LOC_BEHIND_GATE].GetPositionZ() - 1.0f);
+                        fizzlebang->GetMotionMaster()->MovePoint(0, 563.6441f, 149.1302f, 393.975f);
                     }
                 }
                 _events.RescheduleEvent(EVENT_SCENE_102, 23800ms);
@@ -690,7 +691,11 @@ struct instance_trial_of_the_crusader : public InstanceScript
 
                 CreatureTalk(DATA_TIRION, SAY_STAGE_2_01);
                 SummonFactionChampions();
+                _events.RescheduleEvent(EVENT_CLOSE_ENTER_GATE, 3s);
                 _events.RescheduleEvent(EVENT_SCENE_202, 8700ms);
+                break;
+            case EVENT_CLOSE_ENTER_GATE:
+                HandleGameObject(DATA_ENTER_GATE, false);
                 break;
             case EVENT_SCENE_202:
                 if (GetTeamIdInInstance() == TEAM_ALLIANCE)
@@ -711,8 +716,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                     CreatureTalk(DATA_VARIAN, SAY_STAGE_2_04a);
 
                 FactionChampionsJumpDown();
-                HandleGameObject(DATA_ENTER_GATE, false);
-                _events.RescheduleEvent(EVENT_CHAMPIONS_ATTACK, 4s);
+                _events.RescheduleEvent(EVENT_CHAMPIONS_ATTACK, 5650ms);
                 break;
             case EVENT_CHAMPIONS_ATTACK:
                 for (ObjectGuid const& guid : _championGUIDs)
@@ -766,21 +770,13 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 break;
             case EVENT_SCENE_303:
                 HandleGameObject(DATA_MAIN_GATE, true);
-                if (Creature* lightbane = GetCreature(DATA_LIGHTBANE))
-                    lightbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_RIGHT].GetPositionX(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionY(), Locs[LOC_VALKYR_DEST_RIGHT].GetPositionZ());
-                if (Creature* darkbane = GetCreature(DATA_DARKBANE))
-                    darkbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_LEFT].GetPositionX(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionY(), Locs[LOC_VALKYR_DEST_LEFT].GetPositionZ());
-
+                FlyValkyrIn(DATA_LIGHTBANE, { { 571.7917f, 184.48611f, 401.19888f }, { 583.3316f, 178.72223f, 401.20718f }, { 584.4792f, 167.84723f, 400.71365f } });
+                FlyValkyrIn(DATA_DARKBANE, { { 555.07465f, 179.82639f, 401.2138f }, { 540.25696f, 175.63542f, 400.75854f }, { 540.46704f, 170.6007f, 400.7433f } });
                 _events.RescheduleEvent(EVENT_SCENE_304, 8100ms);
                 break;
             case EVENT_SCENE_304:
                 HandleGameObject(DATA_MAIN_GATE, false);
-                if (Creature* lightbane = GetCreature(DATA_LIGHTBANE))
-                    lightbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionX(), Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionY(), Locs[LOC_VALKYR_DEST_2_RIGHT].GetPositionZ());
-                if (Creature* darkbane = GetCreature(DATA_DARKBANE))
-                    darkbane->GetMotionMaster()->MovePoint(0, Locs[LOC_VALKYR_DEST_2_LEFT].GetPositionX(), Locs[LOC_VALKYR_DEST_2_LEFT].GetPositionY(), Locs[LOC_VALKYR_DEST_2_LEFT].GetPositionZ());
-
-                _events.RescheduleEvent(EVENT_VALKYRIES_ATTACK, 3250ms);
+                _events.RescheduleEvent(EVENT_VALKYRIES_ATTACK, 400ms);
                 break;
             case EVENT_VALKYRIES_ATTACK:
                 for (uint32 type : { DATA_LIGHTBANE, DATA_DARKBANE })
@@ -907,7 +903,7 @@ struct instance_trial_of_the_crusader : public InstanceScript
                 if (Creature* tirion = instance->SummonCreature(NPC_TIRION_ANUBARAK, Locs[LOC_TIRION_FINAL]))
                 {
                     tirion->SummonCreature(NPC_ARGENT_MAGE, Locs[LOC_MAGE]);
-                    tirion->SummonGameObject(GO_PORTAL_TO_DALARAN, 668.15f, 134.57f, 142.12f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 630000000);
+                    tirion->SummonGameObject(GO_PORTAL_TO_DALARAN, 644.625f, 149.2743f, 140.60152f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 630000000);
                 }
 
                 _events.RescheduleEvent(EVENT_SCENE_502, 19600ms);
@@ -1136,38 +1132,53 @@ private:
             Acore::Containers::RandomResize(champions, champions.size() - 4);
 
         for (auto const& healer : healers)
-            champions.push_back(healer.first);
+            champions.insert(champions.begin(), healer.first);
 
         // _killCounter can still hold the Jormungar kill count from the Northrend Beasts
         _killCounter = 0;
-        uint8 const firstPosIndex = isAllianceRaid ? 0 : 5;
+        // They watch from the stands until Tirion allows the fight
         for (std::size_t i = 0; i < champions.size(); ++i)
-        {
-            // They watch from the stands until Tirion allows the fight
-            // shortcut: 5 known spots for up to 10 champions, so some share one; replace with sniffed positions
-            Position pos = FactionChampionLoc[firstPosIndex + i % 5];
-            pos.SetOrientation(pos.GetAbsoluteAngle(Locs[LOC_CENTER]));
-            if (Creature* champion = instance->SummonCreature(champions[i], pos))
+            if (Creature* champion = instance->SummonCreature(champions[i], GetFactionChampionPosition(FactionChampionStandLoc[i])))
                 _championGUIDs.push_back(champion->GetGUID());
-        }
+    }
+
+    Position GetFactionChampionPosition(Position pos) const
+    {
+        if (GetTeamIdInInstance() == TEAM_ALLIANCE)
+            pos.Relocate(Locs[LOC_CENTER].GetPositionX() * 2 - pos.GetPositionX(), pos.GetPositionY(), pos.GetPositionZ(), M_PI - pos.GetOrientation());
+
+        return pos;
     }
 
     void FactionChampionsJumpDown()
     {
-        bool const isAllianceRaid = GetTeamIdInInstance() == TEAM_ALLIANCE;
-        uint8 finalPosIndex = 10;
-        for (ObjectGuid const& guid : _championGUIDs)
+        for (std::size_t i = 0; i < _championGUIDs.size(); ++i)
         {
-            if (Creature* champion = instance->GetCreature(guid))
-            {
-                // Horde raids get the final positions mirrored across the arena center
-                Position const& finalPos = FactionChampionLoc[finalPosIndex];
-                float const x = isAllianceRaid ? finalPos.GetPositionX() : Locs[LOC_CENTER].GetPositionX() * 2 - finalPos.GetPositionX();
-                champion->SetHomePosition(x, finalPos.GetPositionY(), finalPos.GetPositionZ(), 0.0f);
-                champion->GetMotionMaster()->MoveJump(x, finalPos.GetPositionY(), finalPos.GetPositionZ(), 20.0f, 20.0f);
-            }
-            ++finalPosIndex;
+            Creature* champion = instance->GetCreature(_championGUIDs[i]);
+            if (!champion)
+                continue;
+
+            Position pos = GetFactionChampionPosition(FactionChampionJumpLoc[i]);
+            pos.SetOrientation(pos.GetAbsoluteAngle(Locs[LOC_CENTER]));
+            champion->SetHomePosition(pos);
+            if (Creature* target = instance->SummonCreature(NPC_JUMP_TARGET, pos, nullptr, 10 * IN_MILLISECONDS))
+                champion->CastSpell(target, SPELL_LEAP, true);
         }
+    }
+
+    void FlyValkyrIn(uint32 type, std::initializer_list<G3D::Vector3> points)
+    {
+        Creature* valkyr = GetCreature(type);
+        if (!valkyr)
+            return;
+
+        Movement::PointsArray path{ G3D::Vector3(valkyr->GetPositionX(), valkyr->GetPositionY(), valkyr->GetPositionZ()) };
+        path.insert(path.end(), points);
+        Movement::MoveSplineInit init(valkyr);
+        init.MovebyPath(path);
+        init.SetFly();
+        init.SetVelocity(5.7f); // arrives as the gate closes
+        init.Launch();
     }
 
     uint32 GetCrusadersCacheEntry() const

@@ -133,6 +133,7 @@ enum Events
     EVENT_SCENE_203,
     EVENT_SCENE_204,
     EVENT_CHAMPIONS_ATTACK,
+    EVENT_CLOSE_ENTER_GATE,
     EVENT_SCENE_FACTION_CHAMPIONS_DEAD,
     EVENT_SCENE_206,
 
@@ -176,6 +177,7 @@ enum NPCs
     NPC_VARIAN                                      = 34990,
     NPC_PROUDMOORE                                  = 34992,
     NPC_ARGENT_MAGE                                 = 36097,
+    NPC_JUMP_TARGET                                 = 35376,
 
     NPC_FIZZLEBANG                                  = 35458,
     NPC_LICH_KING                                   = 35877,
@@ -327,24 +329,21 @@ Position const Locs[] =
     {575.74f, 171.5f, 394.75f, 3 * M_PI / 2},           // 2
     {549.93f, 171.5f, 394.75f, 3 * M_PI / 2},           // 3
     {563.672974f, 139.571f, 393.837006f, 3 * M_PI / 2}, // 4
-    {577.347839f, 210.0f, 395.14f, 3 * M_PI / 2},       // 5
-    {550.955933f, 210.0f, 395.14f, 3 * M_PI / 2},       // 6
-    {573.5f, 180.5f, 395.14f, 0.0f},                    // 7
-    {553.5f, 180.5f, 395.14f, 0.0f},                    // 8
-    {585.5f, 170.0f, 395.14f, 0.0f},                    // 9
-    {545.5f, 170.0f, 395.14f, 0.0f},                    // 10
-    {563.833008f, 179.244995f, 394.5f, 3 * M_PI / 2},   // 11
-    {563.547f, 141.613f, 393.908f, 0.0f},               // 12
-    {586.060242f, 117.514809f, 394.314026f, 0.0f},      // 13 - Dark essence 1
-    {541.602112f, 161.879837f, 394.587952f, 0.0f},      // 14 - Dark essence 2
-    {541.021118f, 117.262932f, 395.314819f, 0.0f},      // 15 - Light essence 1
-    {586.200562f, 162.145523f, 394.626129f, 0.0f},      // 16 - Light essence 2
-    {785.90f, 133.42f, 142.612f, M_PI},                 // 17
-    {665.04f, 139.25f, 142.2f, 0.0f},                   // 18
-    {664.75f, 135.0f, 142.2f, 0.0f},                    // 19
-    {563.6597f, 139.7569f, 399.2507f, 3 * M_PI / 2},    // 20
-    {559.1528f, 90.55729f, 395.2734f, 5.078908f},       // 21 - Barrett
-    {563.8941f, 137.3333f, 405.8467f, 0.0f},            // 22 - Beasts Combat Stalker
+    {571.684f, 204.90279f, 399.263f, 4.590216f},        // 5
+    {555.4514f, 205.88889f, 399.26343f, 4.886922f},     // 6
+    {563.833008f, 179.244995f, 394.5f, 3 * M_PI / 2},   // 7
+    {563.547f, 141.613f, 393.908f, 0.0f},               // 8
+    {586.060242f, 117.514809f, 394.314026f, 0.0f},      // 9 - Dark essence 1
+    {541.602112f, 161.879837f, 394.587952f, 0.0f},      // 10 - Dark essence 2
+    {541.021118f, 117.262932f, 395.314819f, 0.0f},      // 11 - Light essence 1
+    {586.200562f, 162.145523f, 394.626129f, 0.0f},      // 12 - Light essence 2
+    {785.90f, 133.42f, 142.612f, M_PI},                 // 13
+    {648.9167f, 131.02083f, 141.6161f, 0.0f},           // 14
+    {649.16144f, 142.03993f, 141.3057f, 0.0f},          // 15
+    {563.6597f, 139.7569f, 399.2507f, 3 * M_PI / 2},    // 16
+    {559.1528f, 90.55729f, 395.2734f, 5.078908f},       // 17 - Barrett
+    {563.8941f, 137.3333f, 405.8467f, 0.0f},            // 18 - Beasts Combat Stalker
+    {563.6007f, 208.52779f, 395.26956f, 4.71808f},      // 19 - Fizzlebang
 };
 
 enum LocNames
@@ -356,10 +355,6 @@ enum LocNames
     LOC_CENTER,
     LOC_VALKYR_RIGHT,
     LOC_VALKYR_LEFT,
-    LOC_VALKYR_DEST_RIGHT,
-    LOC_VALKYR_DEST_LEFT,
-    LOC_VALKYR_DEST_2_RIGHT,
-    LOC_VALKYR_DEST_2_LEFT,
     LOC_ARTHAS_PORTAL,
     LOC_ARTHAS,
     LOC_DARKESS_1,
@@ -372,6 +367,7 @@ enum LocNames
     LOC_OPEN_PORTAL_TARGET,
     LOC_BARRETT,
     LOC_BEASTS_COMBAT_STALKER,
+    LOC_FIZZLEBANG,
 };
 
 enum BarrettMisc
@@ -393,30 +389,33 @@ enum TrialOfTheCrusaderModels
     MODEL_INVISIBLE_STALKER                         = 11686,
 };
 
-Position const FactionChampionLoc[] =
+// Seen in a Horde raid; healers take the first slots. Alliance raids get them mirrored across the arena center
+Position const FactionChampionStandLoc[] =
 {
-    {514.231f, 105.569f, 418.234f, 0.0f},               // 0 - Horde Initial Pos 0
-    {508.334f, 115.377f, 418.234f, 0.0f},               // 1 - Horde Initial Pos 1
-    {506.454f, 126.291f, 418.234f, 0.0f},               // 2 - Horde Initial Pos 2
-    {506.243f, 106.596f, 421.592f, 0.0f},               // 3 - Horde Initial Pos 3
-    {499.885f, 117.717f, 421.557f, 0.0f},               // 4 - Horde Initial Pos 4
+    {615.6493f, 108.37153f, 418.31778f, 2.617994f},
+    {622.36115f, 111.69097f, 419.7859f, 2.70526f},
+    {619.1042f, 101.3316f, 421.62155f, 2.548181f},
+    {618.1389f, 105.38194f, 419.78604f, 2.600541f},
+    {622.9566f, 107.0f, 421.6193f, 2.6529f},
+    {621.25867f, 117.72569f, 418.31717f, 2.792527f},
+    {628.16144f, 117.36979f, 421.6072f, 2.80998f},
+    {629.0052f, 124.1684f, 421.62738f, 2.9147f},
+    {622.17535f, 123.81077f, 418.31552f, 2.879793f},
+    {615.32294f, 95.75f, 421.62326f, 2.460914f},
+};
 
-    {613.127f, 100.443f, 419.74f, 0.0f},                // 5 - Ally Initial Pos 0
-    {621.126f, 128.042f, 418.231f, 0.0f},               // 6 - Ally Initial Pos 1
-    {618.829f, 113.606f, 418.232f, 0.0f},               // 7 - Ally Initial Pos 2
-    {625.845f, 112.914f, 421.575f, 0.0f},               // 8 - Ally Initial Pos 3
-    {615.566f, 109.653f, 418.234f, 0.0f},               // 9 - Ally Initial Pos 4
-
-    {535.469f, 113.012f, 394.55f, 0.0f},                // 10 - Final Pos 0
-    {526.417f, 137.465f, 394.55f, 0.0f},                // 11 - Final Pos 1
-    {528.108f, 111.057f, 394.55f, 0.0f},                // 12 - Final Pos 2
-    {519.92f, 134.285f, 394.55f, 0.0f},                 // 13 - Final Pos 3
-    {533.648f, 119.148f, 394.55f, 0.0f},                // 14 - Final Pos 4
-    {531.399f, 125.63f, 394.55f, 0.0f},                 // 15 - Final Pos 5
-    {528.958f, 131.47f, 394.55f, 0.0f},                 // 16 - Final Pos 6
-    {526.309f, 116.667f, 394.55f, 0.0f},                // 17 - Final Pos 7
-    {524.238f, 122.411f, 394.55f, 0.0f},                // 18 - Final Pos 8
-    {521.901f, 128.488f, 394.55f, 0.0f},                // 19 - Final Pos 9
+Position const FactionChampionJumpLoc[] =
+{
+    {597.9983f, 130.11632f, 394.729f},
+    {596.1893f, 123.86285f, 394.71054f},
+    {594.3698f, 118.03299f, 394.67734f},
+    {605.42365f, 128.22917f, 395.2884f},
+    {603.8403f, 122.10069f, 394.83224f},
+    {601.71704f, 115.57639f, 395.28775f},
+    {599.9219f, 135.93404f, 394.74228f},
+    {592.4132f, 112.47743f, 394.68454f},
+    {607.0208f, 134.54167f, 394.83646f},
+    {599.4618f, 109.58854f, 395.28836f},
 };
 
 enum EventSpells
@@ -429,6 +428,7 @@ enum EventSpells
     SPELL_TRAITOR_KING                              = 68186,
     SPELL_PORTAL_TO_DALARAN                         = 53142,
     SPELL_JARAXXUS_CHAINS                           = 67924,
+    SPELL_LEAP                                      = 67382,
 };
 
 enum TrialOfTheCrusaderAchievementCriteria
