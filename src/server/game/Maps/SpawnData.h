@@ -61,6 +61,10 @@ struct SpawnGroupTemplateData
     std::string name;
     uint32 mapId;
     SpawnGroupFlags flags;
+    uint32 minAlive{0}; // a death that leaves fewer living creatures refills the group, 0 = never
+    uint32 refillTo{0};
+
+    [[nodiscard]] uint32 GetRefillCount(uint32 alive) const { return alive < minAlive ? refillTo - alive : 0; }
 };
 
 struct SpawnEntryChoice

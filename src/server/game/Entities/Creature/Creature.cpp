@@ -470,7 +470,10 @@ void Creature::RemoveCorpse(bool setSpawnTime, bool skipVisibility)
         // m_respawnTime was already set in setDeathState(JustDied).
         if (setSpawnTime)
             m_respawnTime = std::max<time_t>(GameTime::GetGameTime().count() + respawnDelay, m_respawnTime);
-        SaveRespawnTime();
+
+        // A spawn group refill may have respawned this spawn beside its corpse
+        if (GetMap()->GetCreatureBySpawnIdStore().count(m_spawnId) <= 1)
+            SaveRespawnTime();
 
         AddObjectToRemoveList();
     }
@@ -2043,6 +2046,9 @@ void Creature::setDeathState(DeathState state, bool despawn)
         // always save boss respawn time at death to prevent crash cheating
         if (GetMap()->IsDungeon() || isWorldBoss() || GetCreatureTemplate()->rank >= CREATURE_ELITE_ELITE)
             SaveRespawnTime();
+
+        if (m_creatureData)
+            GetMap()->QueueSpawnGroupRefill(m_creatureData->spawnGroupId);
 
         SetTarget();    // remove target selection in any cases (can be set at aura remove in Unit::setDeathState)
         ReplaceAllNpcFlags(UNIT_NPC_FLAG_NONE);

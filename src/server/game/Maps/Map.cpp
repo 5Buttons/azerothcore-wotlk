@@ -532,6 +532,14 @@ void Map::Update(const uint32 t_diff, const uint32 s_diff, bool  /*thread*/)
     /// Process any due respawns (non-compatibility mode spawns)
     if (!sWorld->getBoolConfig(CONFIG_RESPAWN_FORCE_COMPATIBILITY_MODE))
     {
+        if (!_spawnGroupsToRefill.empty())
+        {
+            for (uint32 groupId : _spawnGroupsToRefill)
+                RefillSpawnGroup(groupId);
+
+            _spawnGroupsToRefill.clear();
+        }
+
         if (_respawnCheckTimer <= t_diff)
         {
             ProcessRespawns();
@@ -3277,6 +3285,53 @@ bool Map::SpawnGroupDespawn(uint32 groupId, bool deleteRespawnTimes /*= false*/)
         obj->AddObjectToRemoveList();
 
     return true;
+}
+
+void Map::QueueSpawnGroupRefill(uint32 groupId)
+{
+    SpawnGroupTemplateData const* groupData = sObjectMgr->GetSpawnGroupData(groupId);
+    if (groupData && groupData->minAlive)
+        _spawnGroupsToRefill.insert(groupId);
+}
+
+void Map::RefillSpawnGroup(uint32 groupId)
+{
+    SpawnGroupTemplateData const* groupData = sObjectMgr->GetSpawnGroupData(groupId);
+    if (!groupData || !IsSpawnGroupActive(groupId))
+        return;
+
+    uint32 alive = 0;
+    std::vector<ObjectGuid::LowType> dead;
+    auto range = sObjectMgr->GetSpawnDataForGroup(groupId);
+    for (auto itr = range.first; itr != range.second; ++itr)
+    {
+        SpawnData const* member = itr->second;
+        if (member->type != SPAWN_TYPE_CREATURE || !(member->spawnMask & (1 << GetSpawnMode())))
+            continue;
+
+        bool const gridLoaded = IsGridLoaded(member->posX, member->posY);
+        bool isDead = GetCreatureRespawnTime(member->spawnId) != 0;
+        bool isAlive = !gridLoaded && !isDead;
+        auto bounds = _creatureBySpawnIdStore.equal_range(member->spawnId);
+        for (auto creature = bounds.first; creature != bounds.second; ++creature)
+            (creature->second->IsAlive() ? isAlive : isDead) = true;
+
+        if (isAlive)
+            ++alive;
+        else if (isDead && gridLoaded)
+            dead.push_back(member->spawnId);
+    }
+
+    uint32 const refillCount = groupData->GetRefillCount(alive);
+    if (!refillCount)
+        return;
+
+    Acore::Containers::RandomResize(dead, refillCount);
+    time_t now = GameTime::GetGameTime().count();
+    for (ObjectGuid::LowType spawnId : dead)
+        SaveCreatureRespawnTime(spawnId, now);
+
+    _respawnCheckTimer = 0;
 }
 
 void Map::ProcessRespawns()

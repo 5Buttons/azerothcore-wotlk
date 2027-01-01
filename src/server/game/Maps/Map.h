@@ -485,6 +485,8 @@ public:
     void ForgetSpawnEntry(SpawnObjectType type, ObjectGuid::LowType spawnId);
     void ForgetSpawnEntries();
     void ProcessRespawns();
+    // Call when a creature of the group dies. Checked on the next map update, so deaths of one tick count together
+    void QueueSpawnGroupRefill(uint32 groupId);
     void ProcessCreatureRespawn(ObjectGuid::LowType spawnId);
     void ProcessGameObjectRespawn(ObjectGuid::LowType spawnId);
 
@@ -727,6 +729,9 @@ private:
     std::unique_ptr<SpawnedPoolData> _poolData;
 
     std::unordered_set<uint32> _toggledSpawnGroupIds;
+
+    void RefillSpawnGroup(uint32 groupId);
+    std::unordered_set<uint32> _spawnGroupsToRefill;
 
     void RollSpawnGroup(uint32 groupId, SpawnObjectType type, SpawnGroupRollData const& roll,
         ObjectGuid::LowType spawningId);

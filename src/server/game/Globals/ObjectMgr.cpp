@@ -9047,8 +9047,8 @@ void ObjectMgr::LoadSpawnGroupTemplates()
 
     _spawnGroupDataStore.clear();
 
-    //                                               0        1          2
-    QueryResult result = WorldDatabase.Query("SELECT groupId, groupName, groupFlags FROM spawn_group_template");
+    //                                               0        1          2           3         4
+    QueryResult result = WorldDatabase.Query("SELECT groupId, groupName, groupFlags, minAlive, refillTo FROM spawn_group_template");
 
     if (result)
     {
@@ -9073,6 +9073,17 @@ void ObjectMgr::LoadSpawnGroupTemplates()
                 LOG_ERROR("sql.sql", "System spawn group {} ({}) has invalid manual spawn flag. Ignored.", groupId, group.name);
             }
             group.flags = SpawnGroupFlags(flags);
+
+            uint32 minAlive = fields[3].Get<uint32>();
+            uint32 refillTo = fields[4].Get<uint32>();
+            if (refillTo < minAlive || (minAlive && (flags & (SPAWNGROUP_FLAG_SYSTEM | SPAWNGROUP_FLAG_COMPATIBILITY_MODE))))
+            {
+                LOG_ERROR("sql.sql", "Spawn group {} ({}) has `minAlive` {} with `refillTo` {} below it, or is a system or compatibility mode group. Ignored.",
+                    groupId, group.name, minAlive, refillTo);
+                minAlive = refillTo = 0;
+            }
+            group.minAlive = minAlive;
+            group.refillTo = refillTo;
         } while (result->NextRow());
     }
 
