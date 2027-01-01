@@ -45,7 +45,8 @@ enum Spells
     SPELL_FREEZING_CLOUD_LEFT_AREA      = 47574,
 
     // Gauntlet
-    SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC = 59275,
+    SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC = 48630,
+    SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC_H = 59275,
     SPELL_SUMMON_YMIRJAR_WARRIOR_W      = 48631,
     SPELL_SUMMON_YMIRJAR_WARRIOR_E      = 48632,
     SPELL_SUMMON_YMIRJAR_HARPOONER_W    = 48633,
@@ -176,7 +177,7 @@ public:
 
             me->SetReactState(REACT_PASSIVE);
             me->RemoveUnitFlag(UNIT_FLAG_NOT_SELECTABLE);
-            me->SetImmuneToPC(false);
+            me->SetImmuneToPC(true);
 
             if (_instance)
             {
@@ -225,11 +226,6 @@ public:
             _firstWaveSummoned = true;
         }
 
-        void JustEngagedWith(Unit* /*who*/) override
-        {
-            DoAction(ACTION_START_ENCOUNTER);
-        }
-
         void DoAction(int32 param) override
         {
             switch (param)
@@ -255,7 +251,7 @@ public:
                     }
 
                     if (Creature* summonTrigger = me->SummonCreature(NPC_WORLD_TRIGGER, SpawnLoc))
-                        summonTrigger->CastSpell(summonTrigger, SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC, true);
+                        summonTrigger->CastSpell(summonTrigger, DUNGEON_MODE(SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC, SPELL_SUMMON_GAUNTLET_MOBS_PERIODIC_H), true);
 
                     if (Creature* combatTrigger = me->SummonCreature(NPC_COMBAT_TRIGGER, SpawnLoc))
                         combatTrigger->AI()->DoZoneInCombat();
@@ -606,7 +602,7 @@ class spell_freezing_cloud_damage : public AuraScript
     }
 };
 
-// 59275 - Summon Gauntlet Mobs Periodic
+// 48630, 59275 - Summon Gauntlet Mobs Periodic
 class spell_summon_gauntlet_mobs_periodic : public AuraScript
 {
     PrepareAuraScript(spell_summon_gauntlet_mobs_periodic);
