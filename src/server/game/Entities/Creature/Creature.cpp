@@ -56,6 +56,7 @@
 #include "WorldConfig.h"
 #include "WorldPacket.h"
 #include "WorldSessionMgr.h"
+#include <algorithm>
 #include <array>
 #include <mutex>
 #include <unordered_map>
@@ -472,7 +473,8 @@ void Creature::RemoveCorpse(bool setSpawnTime, bool skipVisibility)
             m_respawnTime = std::max<time_t>(GameTime::GetGameTime().count() + respawnDelay, m_respawnTime);
 
         // A spawn group refill may have respawned this spawn beside its corpse
-        if (GetMap()->GetCreatureBySpawnIdStore().count(m_spawnId) <= 1)
+        auto bounds = GetMap()->GetCreatureBySpawnIdStore().equal_range(m_spawnId);
+        if (std::none_of(bounds.first, bounds.second, [](auto const& spawn) { return spawn.second->IsAlive(); }))
             SaveRespawnTime();
 
         AddObjectToRemoveList();
