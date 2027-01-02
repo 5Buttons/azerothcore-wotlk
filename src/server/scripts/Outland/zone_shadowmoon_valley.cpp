@@ -15,16 +15,24 @@
  * with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "Containers.h"
 #include "CreatureScript.h"
 #include "GameObject.h"
 #include "GameObjectScript.h"
+#include "GameTime.h"
 #include "Group.h"
+#include "Map.h"
 #include "Player.h"
 #include "ScriptedCreature.h"
 #include "Spell.h"
 #include "SpellInfo.h"
 #include "SpellScript.h"
 #include "SpellScriptLoader.h"
+#include "WaypointMgr.h"
+#include <array>
+#include <list>
+#include <optional>
+#include <vector>
 
 enum TheFelAndTheFurious
 {
@@ -2141,6 +2149,144 @@ struct dragonmaw_race_npc : public ScriptedAI
         ObjectGuid _playerGUID;
 };
 
+enum BlackTempleBattle
+{
+    // Illidari Ravagers
+    SPAWN_DEMON_LEADER_WEST             = 75857,
+    SPAWN_DEMON_LEADER_EAST             = 75859,
+    SPAWN_DEMON_LEADER_LOWER_LEFT       = 75861,
+    SPAWN_DEMON_LEADER_LOWER_RIGHT      = 75863,
+    // Shadowhoof Assassins
+    SPAWN_DEMON_LEADER_CENTER           = 75865,
+    SPAWN_DEMON_LEADER_LEFT             = 75868,
+    SPAWN_DEMON_LEADER_RIGHT            = 75871,
+    SPAWN_DOOMWALKER                    = 84633,
+
+    SPAWN_GROUP_BATTLE_DEMONS           = 107,
+    SPAWN_GROUP_ALDOR_RIDERS            = 108,
+    SPAWN_GROUP_SCRYER_RIDERS           = 109,
+
+    NPC_SHADOWHOOF_SUMMONER             = 22859,
+
+    SPELL_PERMANENT_FEIGN_DEATH         = 29266,
+    SPELL_BLACK_TEMPLE_DETECTION_PULSE  = 39698,
+    SPELL_BATTLE_FLOW_REGULATOR         = 39699,
+
+    ACTION_DEMONS_ATTACK                = 1
+};
+
+constexpr std::array<ObjectGuid::LowType, 7> DemonLeaderSpawns =
+{
+    SPAWN_DEMON_LEADER_WEST,
+    SPAWN_DEMON_LEADER_EAST,
+    SPAWN_DEMON_LEADER_LOWER_LEFT,
+    SPAWN_DEMON_LEADER_LOWER_RIGHT,
+    SPAWN_DEMON_LEADER_CENTER,
+    SPAWN_DEMON_LEADER_LEFT,
+    SPAWN_DEMON_LEADER_RIGHT
+};
+
+// 22934 - Black Temple Battle Sensor
+struct npc_bt_battle_sensor : public ScriptedAI
+{
+    npc_bt_battle_sensor(Creature* creature) : ScriptedAI(creature) { }
+
+    void Reset() override
+    {
+        scheduler.CancelAll();
+        _battleActive.reset();
+        scheduler.Schedule(1s, [this](TaskContext context)
+        {
+            UpdateBattleState();
+            UpdateRiders();
+            context.Repeat(5s);
+        });
+    }
+
+    // Battle Flow Regulator triggers the pulse every 30 seconds
+    void OnSpellCast(SpellInfo const* spell) override
+    {
+        if (spell->Id == SPELL_BLACK_TEMPLE_DETECTION_PULSE)
+            SendDemonGroup();
+    }
+
+    void UpdateAI(uint32 diff) override
+    {
+        scheduler.Update(diff);
+    }
+
+private:
+    void UpdateBattleState()
+    {
+        // The respawn time is known even while Doomwalker's grid is not loaded
+        bool const active = me->GetMap()->GetCreatureRespawnTime(SPAWN_DOOMWALKER) > GameTime::GetGameTime().count();
+        if (_battleActive == active)
+            return;
+
+        _battleActive = active;
+        if (active)
+        {
+            me->GetMap()->SpawnGroupSpawn(SPAWN_GROUP_BATTLE_DEMONS);
+            DoCastSelf(SPELL_BATTLE_FLOW_REGULATOR, true);
+        }
+        else
+        {
+            me->RemoveAurasDueToSpell(SPELL_BATTLE_FLOW_REGULATOR);
+            me->GetMap()->SpawnGroupDespawn(SPAWN_GROUP_BATTLE_DEMONS);
+            me->GetMap()->SpawnGroupDespawn(SPAWN_GROUP_ALDOR_RIDERS);
+            me->GetMap()->SpawnGroupDespawn(SPAWN_GROUP_SCRYER_RIDERS);
+        }
+
+        std::list<Creature*> summoners;
+        me->GetCreatureListWithEntryInGrid(summoners, NPC_SHADOWHOOF_SUMMONER, 200.0f);
+        for (Creature* summoner : summoners)
+        {
+            summoner->SetImmuneToAll(!active);
+            if (active)
+                summoner->RemoveAurasDueToSpell(SPELL_PERMANENT_FEIGN_DEATH);
+            else
+                summoner->CastSpell(summoner, SPELL_PERMANENT_FEIGN_DEATH, true);
+        }
+    }
+
+    // Aldor and Scryer riders take turns every 30 minutes
+    void UpdateRiders()
+    {
+        // Wall clock, because the sensor does not update without players nearby
+        uint32 const cycle = GameTime::GetGameTime().count() / (30 * MINUTE);
+        if (_riderCycle && _riderCycle != cycle && _battleActive == true)
+        {
+            bool const aldor = cycle % 2;
+            me->GetMap()->SpawnGroupDespawn(aldor ? SPAWN_GROUP_SCRYER_RIDERS : SPAWN_GROUP_ALDOR_RIDERS);
+            me->GetMap()->SpawnGroupSpawn(aldor ? SPAWN_GROUP_ALDOR_RIDERS : SPAWN_GROUP_SCRYER_RIDERS, true);
+        }
+        _riderCycle = cycle;
+    }
+
+    void SendDemonGroup()
+    {
+        std::vector<Creature*> waiting;
+        for (ObjectGuid::LowType spawnId : DemonLeaderSpawns)
+        {
+            WaypointPath const* path = sWaypointMgr->GetPath(spawnId * 10);
+            if (!path || path->Nodes.empty())
+                continue;
+
+            WaypointNode const& waitingSpot = path->Nodes.back();
+            auto const bounds = me->GetMap()->GetCreatureBySpawnIdStore().equal_range(spawnId);
+            for (auto itr = bounds.first; itr != bounds.second; ++itr)
+                if (itr->second->IsAlive() && !itr->second->IsInCombat() && itr->second->GetExactDist2d(waitingSpot.X, waitingSpot.Y) < 1.0f)
+                    waiting.push_back(itr->second);
+        }
+
+        if (!waiting.empty())
+            Acore::Containers::SelectRandomContainerElement(waiting)->AI()->DoAction(ACTION_DEMONS_ATTACK);
+    }
+
+    std::optional<bool> _battleActive;
+    uint32 _riderCycle = 0;
+};
+
 void AddSC_shadowmoon_valley()
 {
     RegisterSpellScript(spell_q10612_10613_the_fel_and_the_furious);
@@ -2161,4 +2307,5 @@ void AddSC_shadowmoon_valley()
     RegisterCreatureAI(npc_korkron_or_wildhammer);
     RegisterSpellScript(spell_calling_korkron_or_wildhammer);
     RegisterSpellScript(spell_disrupt_summoning_ritual);
+    RegisterCreatureAI(npc_bt_battle_sensor);
 }
