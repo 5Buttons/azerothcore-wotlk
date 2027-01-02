@@ -2815,7 +2815,7 @@ void Creature::UpdateMoveInLineOfSightState()
     bool nonHostile = true;
     if (FactionTemplateEntry const* factionTemplate = sFactionTemplateStore.LookupEntry(GetFaction()))
         if (factionTemplate->hostileMask || factionTemplate->enemyFaction[0] || factionTemplate->enemyFaction[1] ||
-            factionTemplate->enemyFaction[2] || factionTemplate->enemyFaction[3])
+            factionTemplate->enemyFaction[2] || factionTemplate->enemyFaction[3] || factionTemplate->IsContestedGuardFaction())
             nonHostile = false;
 
     m_moveInLineOfSightDisabled = nonHostile;

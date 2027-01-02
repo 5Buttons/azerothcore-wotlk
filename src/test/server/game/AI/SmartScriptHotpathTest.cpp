@@ -912,6 +912,19 @@ TEST_F(SmartScriptHotpathTest, HeroicDifficultyTemplateReadsNormalModeAIName)
     EXPECT_FALSE(heroicSmart->IsMoveInLineOfSightDisabled());
 }
 
+TEST_F(SmartScriptHotpathTest, ContestedGuardWithoutSmartAIKeepsLineOfSight)
+{
+    SmartHotpathTestCreature* guard = CreateSmartCreature(343, 99343, TEST_FACTION_CONTESTED_GUARD,
+                                                          0, CREATURE_TYPE_HUMANOID, 0, "");
+    guard->UpdateMoveInLineOfSightState();
+    EXPECT_FALSE(guard->IsMoveInLineOfSightDisabled());
+
+    SmartHotpathTestCreature* ally = CreateSmartCreature(344, 99344, TEST_FACTION_FRIENDLY_ALLY,
+                                                         0, CREATURE_TYPE_HUMANOID, 0, "");
+    ally->UpdateMoveInLineOfSightState();
+    EXPECT_TRUE(ally->IsMoveInLineOfSightDisabled());
+}
+
 TEST_F(SmartScriptHotpathTest, AIRelocationNotifierStillNotifiesNeighborsForLOSDisabledSpawn)
 {
     // Newly loaded civilian SmartAI has LOS strictly disabled, while an idle hostile neighbor has LOS enabled
